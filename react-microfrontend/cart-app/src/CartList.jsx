@@ -1,59 +1,78 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import {
-    List,
-    ListItem,
-    ListItemText,
-    IconButton,
+    Card,
+    CardMedia,
+    CardContent,
     Typography,
-    Paper
+    IconButton,
+    Box
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 
-const CartList = () => {
-    const [cart, setCart] = useState([]);
+export default function CartList({ cartItems, onRemoveFromCart }) {
+    if (!cartItems.length) {
+        return (
+            <Typography sx={{ mt: 4, textAlign: "center" }}>
+                Your cart is empty
+            </Typography>
+        );
+    }
 
     useEffect(() => {
-        const handler = (e) => {
-            setCart((prev) => [...prev, e.detail]);
-        };
-
-        window.addEventListener("ADD_TO_CART", handler);
-        return () => window.removeEventListener("ADD_TO_CART", handler);
-    }, []);
-
-    const removeItem = (id) => {
-        setCart(cart.filter((item) => item.id !== id));
-    };
+        console.log("Cart Items from Host:", cartItems);
+    }, [cartItems]);
 
     return (
-        <Paper sx={{ padding: 2 }}>
-            <Typography variant="h5" gutterBottom>
-                Cart Items
-            </Typography>
-
-            {cart.length === 0 && (
-                <Typography>No items in cart</Typography>
-            )}
-
-            <List>
-                {cart.map((item, index) => (
-                    <ListItem
-                        key={index}
-                        secondaryAction={
-                            <IconButton onClick={() => removeItem(item.id)}>
-                                <DeleteIcon />
-                            </IconButton>
+        <Box sx={{ mt: 4, px: 3 }}>
+            {cartItems.map(item => (
+                <Card
+                    key={item.id}
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        mb: 3,
+                        p: 2,
+                        borderRadius: 2,
+                        boxShadow: 3,
+                        transition: "all 0.3s ease",
+                        "&:hover": {
+                            boxShadow: 6
                         }
-                    >
-                        <ListItemText
-                            primary={item.name}
-                            secondary={`₹${item.price}`}
-                        />
-                    </ListItem>
-                ))}
-            </List>
-        </Paper>
-    );
-};
+                    }}
+                >
+                    <CardMedia
+                        component="img"
+                        image={item.image}
+                        alt={item.title}
+                        sx={{
+                            width: 80,
+                            height: 80,
+                            objectFit: "contain",
+                            mr: 3,
+                            backgroundColor: "#f5f5f5",
+                            borderRadius: 1,
+                            p: 1
+                        }}
+                    />
 
-export default CartList;
+                    <CardContent sx={{ flexGrow: 1, p: 0 }}>
+                        <Typography variant="h6">{item.title}</Typography>
+                        <Typography color="text.secondary">
+                            ₹{item.price}
+                        </Typography>
+                        <Typography color="text.secondary">
+                            Qty: {item.quantity}
+                        </Typography>
+                    </CardContent>
+
+                    <IconButton
+                        color="error"
+                        onClick={() => onRemoveFromCart(item.id)}
+                    >
+                        <DeleteIcon />
+                    </IconButton>
+                </Card>
+            ))}
+        </Box>
+    );
+}

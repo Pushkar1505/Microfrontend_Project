@@ -1,35 +1,102 @@
-import React, { Suspense, lazy } from "react";
+import React, { useState, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
-import { AppBar, Toolbar, Button, Container } from "@mui/material";
+import { AppBar, Toolbar, Button, Typography,Badge, Box } from "@mui/material";
+import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 
-const ProductsApp = lazy(() => import("products/ProductsList"));
-const CartApp = lazy(() => import("cart/CartList"));
+const Products = React.lazy(() => import("products/ProductsList"));
+const Cart = React.lazy(() => import("cart/CartList"));
 
-const App = () => {
+export default function App() {
+
+    const [cartItems, setCartItems] = useState([]);
+
+    const addToCart = (product) => {
+        setCartItems(prev => [...prev, { ...product, quantity: 1 }]);
+    };
+
+    const removeFromCart = (productId) => {
+        setCartItems(prev =>
+            prev.filter(item => item.id !== productId)
+        );
+    };
+    const cartCount = cartItems.reduce(
+        (total, item) => total + item.quantity,
+        0
+    );
+    
     return (
         <BrowserRouter>
-            <AppBar position="static">
+            <AppBar
+                position="sticky"
+                sx={{
+                    boxShadow: 4,
+                    mb: 2
+                }}
+            >
                 <Toolbar>
-                    <Button color="inherit" component={Link} to="/products">
-                        Products
-                    </Button>
-                    <Button color="inherit" component={Link} to="/cart">
-                        Cart
-                    </Button>
+                    <Typography
+                        component={Link}
+                        to="/products"
+                        sx={{
+                            color: "white",
+                            textDecoration: "none",
+                            fontWeight: 600,
+                            mr: 3,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            transition: "all 0.25s ease",
+                            "&:hover": {
+                                transform: "scale(1.08)",
+                                opacity: 0.9
+                            },
+                            "&:active": {
+                                transform: "scale(0.95)"
+                            }
+                        }}
+                    >
+                        PRODUCTS
+                    </Typography>
+
+                    <Box sx={{ flexGrow: 1 }} />
+
+                    <Typography
+                        component={Link}
+                        to="/cart"
+                        sx={{
+                            color: "white",
+                            textDecoration: "none",
+                            fontWeight: 600
+                        }}
+                    >
+                        <Badge badgeContent={cartCount} color="error" sx={{
+                            "& .MuiBadge-badge": {
+                                animation: "pulse 0.4s ease-in-out"
+                            }
+                        }}>
+                            <ShoppingCartIcon />
+                        </Badge>
+                    </Typography>
                 </Toolbar>
             </AppBar>
 
-            <Container sx={{ mt: 2 }}>
-                <Suspense fallback={<div>Loading...</div>}>
-                    <Routes>
-                        <Route path="/products" element={<ProductsApp />} />
-                        <Route path="/cart" element={<CartApp />} />
-                        <Route path="*" element={<ProductsApp />} />
-                    </Routes>
-                </Suspense>
-            </Container>
+            <Suspense fallback={<div>Loading...</div>}>
+                <Routes>
+                    <Route
+                        path="/products"
+                        element={
+                            <Products
+                                onAddToCart={addToCart}
+                                cartItems={cartItems}
+                            />
+                        }
+                    />
+                    <Route
+                        path="/cart"
+                        element={<Cart cartItems={cartItems}
+                            onRemoveFromCart={removeFromCart} />}
+                    />
+                </Routes>
+            </Suspense>
         </BrowserRouter>
     );
-};
-
-export default App;
+}
